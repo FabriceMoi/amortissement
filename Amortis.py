@@ -158,6 +158,7 @@ def unites_oeuvres(vo, date_acquisition, date_mise_en_service, duree, date_clotu
     if date_mise_en_service < date_acquisition:
         raise ValueError("La mise en service ne peut pas précéder l'acquisition.")
     base = vo
+    reste_a_amortir = base
     tableau_uo = {}
     date_debut = date_acquisition
     duree_amort = duree
