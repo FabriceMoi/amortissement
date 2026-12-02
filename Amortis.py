@@ -546,27 +546,28 @@ if __name__ == "__main__":
             format="DD/MM/YYYY",
         )
 
-  # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
+    # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
     vo = test_valeur(saisie_vo)
     if vo is None:
-    st.error("La valeur d'origine doit être supérieure à zéro.")
-    st.stop()
-    
+        st.error("La valeur d'origine doit être supérieure à zéro.")
+        st.stop()
+
     date_mise_en_service = test_date(saisie_date_mise_en_service)
     if date_mise_en_service < date_acquisition:
-    st.error("La mise en service ne peut pas précéder la date d'acquisition.")
-    st.stop()
-    
+        st.error("La mise en service ne peut pas précéder la date d'acquisition.")
+        st.stop()
+
     date_cloture = test_date(saisie_date_cloture)
     mode_amortissement = test_saisie_mode(saisie_mode_amortissement)
     duree = test_duree(saisie_duree)
-    
+
     if mode_amortissement in ("2", "3", "5") and duree < 3:
-    st.error(
-        "La durée doit être d'au moins 3 ans pour les modes dégressif "
-        "et dérogatoire."
-    )
-    st.stop()
+        st.error(
+            "La durée doit être d'au moins 3 ans pour les modes dégressif "
+            "et dérogatoire."
+        )
+        st.stop()
+
     
     
     st.success(f"Durée valide : {duree}")
