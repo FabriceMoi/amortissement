@@ -483,70 +483,68 @@ def exporter_tableau(table,nom_fichier):
 
 # MENU PRINCIPAL
 if __name__ == "__main__":
-
     
-  st.title("📊 Calculateur de Plan d'Amortissement")
+    st.title("📊 Calculateur de Plan d'Amortissement")
 
-with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
-  st.markdown("""
-    - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
-    - **2 - Dégressif** : Amortissement accéléré (coefficients fiscaux 1,25 ; 1,75 ou 2,25) à partir du 1er jour du mois d'acquisition (durée min. 3 ans).
-    - **3 - Dérogatoire (Linéaire - Dégressif)** : Compare l'amortissement comptable linéaire et l'amortissement fiscal dégressif (dotations et reprises).
-    - **4 - Unités d'œuvres** : Répartition selon l'utilisation réelle prévue chaque année.
-    - **5 - Dérogatoire (UO - Dégressif)** : Compare l'amortissement en unités d'œuvres et l'amortissement fiscal dégressif.
-    """)
+    with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
+      st.markdown("""
+        - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
+        - **2 - Dégressif** : Amortissement accéléré (coefficients fiscaux 1,25 ; 1,75 ou 2,25) à partir du 1er jour du mois d'acquisition (durée min. 3 ans).
+        - **3 - Dérogatoire (Linéaire - Dégressif)** : Compare l'amortissement comptable linéaire et l'amortissement fiscal dégressif (dotations et reprises).
+        - **4 - Unités d'œuvres** : Répartition selon l'utilisation réelle prévue chaque année.
+        - **5 - Dérogatoire (UO - Dégressif)** : Compare l'amortissement en unités d'œuvres et l'amortissement fiscal dégressif.
+        """)
     
-  st.caption(
-      "Calculez et exportez vos tableaux d'amortissement comptable et fiscal"
-      " (JPG / PDF)."
-  )
+      st.caption(
+          "Calculez et exportez vos tableaux d'amortissement comptable et fiscal"
+          " (JPG / PDF)."
+      )
 
   
-  col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2)
 
-  with col1:
-    saisie_vo = st.number_input(
-        "Valeur d'origine du bien à amortir (€) :",
-        min_value=0.0,
-        value=10000.0,
-        step=100.0,
-    )
-    libelles_modes = {
-        "1": "Linéaire",
-        "2": "Dégressif",
-        "3": "Dérogatoire (Linéaire-Dégressif)",
-        "4": "Unités d'oeuvres",
-        "5": "Dérogatoire (UO-Dégressif)",
-    }
-    saisie_mode_amortissement = st.selectbox(
-        "Mode d'amortissement :",
-        options=tuple(libelles_modes),
-        format_func=lambda mode: f"{mode} - {libelles_modes[mode]}",
-    )
-    saisie_duree = st.number_input(
-        "Durée d'utilisation (en nombre d'années) :",
-        min_value=1,
-        value=5,
-        step=1,
-    )
+    with col1:
+        saisie_vo = st.number_input(
+            "Valeur d'origine du bien à amortir (€) :",
+            min_value=0.0,
+            value=10000.0,
+            step=100.0,
+        )
+        libelles_modes = {
+            "1": "Linéaire",
+            "2": "Dégressif",
+            "3": "Dérogatoire (Linéaire-Dégressif)",
+            "4": "Unités d'oeuvres",
+            "5": "Dérogatoire (UO-Dégressif)",
+        }
+        saisie_mode_amortissement = st.selectbox(
+            "Mode d'amortissement :",
+            options=tuple(libelles_modes),
+            format_func=lambda mode: f"{mode} - {libelles_modes[mode]}",
+        )
+        saisie_duree = st.number_input(
+            "Durée d'utilisation (en nombre d'années) :",
+            min_value=1,
+            value=5,
+            step=1,
+        )
+    with col2:
+        saisie_date_acquisition = st.date_input(
+            "Date d'acquisition :",
+            format="DD/MM/YYYY",
+        )
+        date_acquisition = test_date(saisie_date_acquisition)
 
-  with col2:
-    saisie_date_acquisition = st.date_input(
-        "Date d'acquisition :",
-        format="DD/MM/YYYY",
-    )
-    date_acquisition = test_date(saisie_date_acquisition)
-
-    saisie_date_mise_en_service = st.date_input(
-        "Date de mise en service :",
-        value=date_acquisition,
-        min_value=date_acquisition,
-        format="DD/MM/YYYY",
-    )
-    saisie_date_cloture = st.date_input(
-        "Date de clôture :",
-        format="DD/MM/YYYY",
-    )
+        saisie_date_mise_en_service = st.date_input(
+            "Date de mise en service :",
+            value=date_acquisition,
+            min_value=date_acquisition,
+            format="DD/MM/YYYY",
+        )
+        saisie_date_cloture = st.date_input(
+            "Date de clôture :",
+            format="DD/MM/YYYY",
+        )
 
   # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
   vo = test_valeur(saisie_vo)
