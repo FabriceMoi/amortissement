@@ -465,6 +465,27 @@ def exporter_tableau(table,nom_fichier):
                 f,
                 file_name=f"{nom_fichier_transfert}.pdf",
             )
+        import csv
+        import io
+
+        buffer_csv = io.StringIO()
+        writer = csv.writer(buffer_csv, delimiter=";")
+        writer.writerow([str(col.header) for col in table.columns])
+        for row_idx in range(len(table.rows)):
+            writer.writerow(
+                [
+                    str(col._cells[row_idx]).replace(" €", "")
+                    for col in table.columns
+                ]
+            )
+
+        st.download_button(
+            label="📊 Télécharger en Excel (.CSV)",
+            data=buffer_csv.getvalue().encode("utf-8-sig"),
+            file_name=f"{nom_fichier_transfert}.csv",
+            mime="text/csv",
+        )
+
         print(f"Exports crees : {nom_fichier_transfert}.jpg et {nom_fichier_transfert}.pdf")
     except (OSError, ValueError) as erreur:
         print(f"Impossible de creer les exports : {erreur}")
@@ -474,7 +495,19 @@ def exporter_tableau(table,nom_fichier):
 # MENU PRINCIPAL
 if __name__ == "__main__":
 
-    st.title("📊 Calculateur de Plan d'Amortissement")
+    col_titre, col_reset = st.columns([5, 1])
+    with col_titre:
+        st.title("📊 Calculateur de Plan d'Amortissement")
+    with col_reset:
+        st.write("")
+        if st.button("🔄 Réinitialiser"):
+            st.session_state.clear()
+            st.rerun()
+
+    st.caption(
+        "Calculez et exportez vos tableaux d'amortissement comptable et fiscal"
+        " (JPG / PDF / Excel)."
+    )
     
     with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
       st.markdown("""
@@ -772,3 +805,9 @@ if __name__ == "__main__":
                 )
             nom_tableau = "Tableau d'amortissement UO-Dérogatoire"
             exporter_tableau(table, nom_tableau)
+
+    
+    st.divider()
+    st.caption(
+        "© 2026 Fabrice CONCHOU — Calculateur d'amortissements comptables et fiscaux."
+    )
