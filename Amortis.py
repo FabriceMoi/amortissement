@@ -530,8 +530,9 @@ if __name__ == "__main__":
         saisie_vo = st.number_input(
             "Valeur d'origine du bien à amortir (€) :",
             min_value=0.0,
-            value=10000.0,
-            step=100.0,
+            value=0.0,
+            step=0.1,
+            key="vo",
         )
         libelles_modes = {
             "1": "Linéaire",
@@ -544,17 +545,20 @@ if __name__ == "__main__":
             "Mode d'amortissement :",
             options=tuple(libelles_modes),
             format_func=lambda mode: f"{mode} - {libelles_modes[mode]}",
+            key="mode",
         )
         saisie_duree = st.number_input(
             "Durée d'utilisation (en nombre d'années) :",
             min_value=1,
             value=5,
             step=1,
+            key="duree",
         )
     with col2:
         saisie_date_acquisition = st.date_input(
             "Date d'acquisition :",
             format="DD/MM/YYYY",
+            key="date_acq",
         )
         date_acquisition = test_date(saisie_date_acquisition)
     
@@ -563,10 +567,12 @@ if __name__ == "__main__":
             value=date_acquisition,
             min_value=date_acquisition,
             format="DD/MM/YYYY",
+            key="date_mes",
         )
         saisie_date_cloture = st.date_input(
             "Date de clôture :",
             format="DD/MM/YYYY",
+            key="date_clo",
         )
 
     # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
