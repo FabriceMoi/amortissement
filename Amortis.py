@@ -501,15 +501,7 @@ with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
       " (JPG / PDF)."
   )
 
-  with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
-    st.markdown("""
-        - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
-        - **2 - Dégressif** : Amortissement accéléré (coefficients fiscaux 1,25 ; 1,75 ou 2,25) à partir du 1er jour du mois d'acquisition (durée min. 3 ans).
-        - **3 - Dérogatoire (Linéaire - Dégressif)** : Compare l'amortissement comptable linéaire et l'amortissement fiscal dégressif (dotations et reprises).
-        - **4 - Unités d'œuvres** : Répartition selon l'utilisation réelle prévue chaque année.
-        - **5 - Dérogatoire (UO - Dégressif)** : Compare l'amortissement en unités d'œuvres et l'amortissement fiscal dégressif.
-        """)
-
+  
   col1, col2 = st.columns(2)
 
   with col1:
@@ -582,8 +574,8 @@ with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
     st.success(f"Durée valide : {duree}")
 
         
-    # CHOIX MODE AMORTISSEMENT
-    match mode_amortissement:
+    # CHOIX MODE AMORTISSEMENT 
+ match mode_amortissement:
         # AMORTISSEMENT DEGRESSIF
         case "2":
             print(f"Tableau amortissement Dégressif ")
