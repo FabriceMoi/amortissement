@@ -501,7 +501,15 @@ if __name__ == "__main__":
     with col_reset:
         st.write("")
         if st.button("🔄 Réinitialiser"):
-            st.session_state.clear()
+            st.session_state["vo"] = 0.0
+            st.session_state["mode"] = "1"
+            st.session_state["duree"] = 5
+            st.session_state["date_acq"] = date.today()
+            st.session_state["date_mes"] = date.today()
+            st.session_state["date_clot"] = date.today()
+            for cle in list(st.session_state.keys()):
+                if str(cle).startswith("uo_"):
+                    del st.session_state[cle]
             st.rerun()
 
     st.caption(
