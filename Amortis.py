@@ -1,5 +1,7 @@
 from datetime import date, datetime
 import calendar
+import urllib.request
+import json
 from math import ceil
 from rich import box
 from rich.console import Console
@@ -821,7 +823,19 @@ if __name__ == "__main__":
             exporter_tableau(table, nom_tableau)
 
     
+    if "visite_comptee" not in st.session_state:
+            st.session_state["visite_comptee"] = True
+            try:
+                url = "https://counterapi.dev"
+                req = urllib.request.urlopen(url, timeout=2)
+                data = json.loads(req.read().decode())
+                st.session_state["nb_visites"] = data.get("count", 1)
+            except Exception:
+                st.session_state["nb_visites"] = None
+    
     st.divider()
+    nb = st.session_state.get("nb_visites")
+    texte_compteur = f" • 👁️ {nb} utilisations" if nb else ""
     st.caption(
-        "© 2026 Fabrice CONCHOU — Calculateur d'amortissements comptables et fiscaux."
+        f"© 2026 Fabrice CONCHOU — Calculateur d'amortissements comptables et fiscaux.{texte_compteur}"
     )
