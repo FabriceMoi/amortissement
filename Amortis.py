@@ -6,6 +6,23 @@ from rich.console import Console
 from rich.table import Table
 import streamlit as st
 
+st.set_page_config(
+    page_title="Calculateur d'Amortissements - Fabrice CONCHOU ",
+    page_icon="📊",
+    layout="wide",
+)
+st.markdown(
+    """
+    <style>
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    header {visibility: hidden;}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
 console = Console(record=True)
 
 # CALCUL DU MODEDEGRESSIF
@@ -466,36 +483,42 @@ def exporter_tableau(table,nom_fichier):
 
 # MENU PRINCIPAL
 if __name__ == "__main__":
+
+    
+  st.title("📊 Calculateur de Plan d'Amortissement")
+
+with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
+  st.markdown("""
+    - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
+    - **2 - Dégressif** : Amortissement accéléré (coefficients fiscaux 1,25 ; 1,75 ou 2,25) à partir du 1er jour du mois d'acquisition (durée min. 3 ans).
+    - **3 - Dérogatoire (Linéaire - Dégressif)** : Compare l'amortissement comptable linéaire et l'amortissement fiscal dégressif (dotations et reprises).
+    - **4 - Unités d'œuvres** : Répartition selon l'utilisation réelle prévue chaque année.
+    - **5 - Dérogatoire (UO - Dégressif)** : Compare l'amortissement en unités d'œuvres et l'amortissement fiscal dégressif.
+    """)
+    
+  st.caption(
+      "Calculez et exportez vos tableaux d'amortissement comptable et fiscal"
+      " (JPG / PDF)."
+  )
+
+  with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
+    st.markdown("""
+        - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
+        - **2 - Dégressif** : Amortissement accéléré (coefficients fiscaux 1,25 ; 1,75 ou 2,25) à partir du 1er jour du mois d'acquisition (durée min. 3 ans).
+        - **3 - Dérogatoire (Linéaire - Dégressif)** : Compare l'amortissement comptable linéaire et l'amortissement fiscal dégressif (dotations et reprises).
+        - **4 - Unités d'œuvres** : Répartition selon l'utilisation réelle prévue chaque année.
+        - **5 - Dérogatoire (UO - Dégressif)** : Compare l'amortissement en unités d'œuvres et l'amortissement fiscal dégressif.
+        """)
+
+  col1, col2 = st.columns(2)
+
+  with col1:
     saisie_vo = st.number_input(
-        "Veuillez saisir la valeur d'origine du bien à amortir : ",
+        "Valeur d'origine du bien à amortir (€) :",
         min_value=0.0,
-        step=0.01,
+        value=10000.0,
+        step=100.0,
     )
-    vo = test_valeur(saisie_vo)
-    if vo is None:
-        st.error("La valeur d'origine doit être supérieure à zéro.")
-        st.stop()
-
-    saisie_date_acquisition = st.date_input(
-        "Veuillez saisir la date d'acquisition : "
-    )
-    date_acquisition = test_date(saisie_date_acquisition)
-
-    saisie_date_mise_en_service = st.date_input(
-        "Veuillez saisir la date de mise en service : ",
-        value=date_acquisition,
-        min_value=date_acquisition,
-    )
-    date_mise_en_service = test_date(saisie_date_mise_en_service)
-    if date_mise_en_service < date_acquisition:
-        st.error("La mise en service ne peut pas précéder la date d'acquisition.")
-        st.stop()
-
-    saisie_date_cloture = st.date_input(
-        "Veuillez saisir la date de clôture : "
-    )
-    date_cloture = test_date(saisie_date_cloture)
-
     libelles_modes = {
         "1": "Linéaire",
         "2": "Dégressif",
@@ -504,24 +527,57 @@ if __name__ == "__main__":
         "5": "Dérogatoire (UO-Dégressif)",
     }
     saisie_mode_amortissement = st.selectbox(
-        "Veuillez saisir le mode d'amortissement : ",
+        "Mode d'amortissement :",
         options=tuple(libelles_modes),
         format_func=lambda mode: f"{mode} - {libelles_modes[mode]}",
     )
-    mode_amortissement = test_saisie_mode(saisie_mode_amortissement)
-
     saisie_duree = st.number_input(
-        "Veuillez saisir la durée d'utilisation du bien à amortir (en nombre d'années) : ",
+        "Durée d'utilisation (en nombre d'années) :",
         min_value=1,
+        value=5,
         step=1,
     )
-    duree = test_duree(saisie_duree)
-    if mode_amortissement in ("2", "3", "5") and duree < 3:
-        st.error(
-            "La durée doit être d'au moins 3 ans pour les modes dégressif "
-            "et dérogatoire."
-        )
-        st.stop()
+
+  with col2:
+    saisie_date_acquisition = st.date_input(
+        "Date d'acquisition :",
+        format="DD/MM/YYYY",
+    )
+    date_acquisition = test_date(saisie_date_acquisition)
+
+    saisie_date_mise_en_service = st.date_input(
+        "Date de mise en service :",
+        value=date_acquisition,
+        min_value=date_acquisition,
+        format="DD/MM/YYYY",
+    )
+    saisie_date_cloture = st.date_input(
+        "Date de clôture :",
+        format="DD/MM/YYYY",
+    )
+
+  # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
+  vo = test_valeur(saisie_vo)
+  if vo is None:
+    st.error("La valeur d'origine doit être supérieure à zéro.")
+    st.stop()
+
+  date_mise_en_service = test_date(saisie_date_mise_en_service)
+  if date_mise_en_service < date_acquisition:
+    st.error("La mise en service ne peut pas précéder la date d'acquisition.")
+    st.stop()
+
+  date_cloture = test_date(saisie_date_cloture)
+  mode_amortissement = test_saisie_mode(saisie_mode_amortissement)
+  duree = test_duree(saisie_duree)
+
+  if mode_amortissement in ("2", "3", "5") and duree < 3:
+    st.error(
+        "La durée doit être d'au moins 3 ans pour les modes dégressif "
+        "et dérogatoire."
+    )
+    st.stop()
+
 
     st.success(f"Durée valide : {duree}")
 
