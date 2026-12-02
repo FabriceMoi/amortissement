@@ -571,11 +571,11 @@ with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
     st.stop()
 
 
-    st.success(f"Durée valide : {duree}")
+st.success(f"Durée valide : {duree}")
 
         
     # CHOIX MODE AMORTISSEMENT 
- match mode_amortissement:
+match mode_amortissement:
         # AMORTISSEMENT DEGRESSIF
         case "2":
             print(f"Tableau amortissement Dégressif ")
