@@ -173,7 +173,7 @@ def unites_oeuvres(vo, date_acquisition, date_mise_en_service, duree, date_clotu
     tableau_uo = {}
     for annee, uo in uo_par_annee.items():
         amortissement = (uo / total_uo) * base if total_uo > 0 else 0
-        reste_a_amortir = base - amortissement
+        reste_a_amortir = reste_a_amortir - amortissement
         tableau_uo[annee] = {
             "base": base,
             "amortissement": amortissement,
