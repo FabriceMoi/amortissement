@@ -483,9 +483,9 @@ def exporter_tableau(table,nom_fichier):
 
 # MENU PRINCIPAL
 if __name__ == "__main__":
-    
-    st.title("📊 Calculateur de Plan d'Amortissement")
 
+    st.title("📊 Calculateur de Plan d'Amortissement")
+    
     with st.expander("ℹ️ Aide sur les méthodes d'amortissement"):
       st.markdown("""
         - **1 - Linéaire** : Répartition égale sur la durée d'utilisation à partir de la date de mise en service.
@@ -499,10 +499,10 @@ if __name__ == "__main__":
           "Calculez et exportez vos tableaux d'amortissement comptable et fiscal"
           " (JPG / PDF)."
       )
-
-  
+    
+    
     col1, col2 = st.columns(2)
-
+    
     with col1:
         saisie_vo = st.number_input(
             "Valeur d'origine du bien à amortir (€) :",
@@ -534,7 +534,7 @@ if __name__ == "__main__":
             format="DD/MM/YYYY",
         )
         date_acquisition = test_date(saisie_date_acquisition)
-
+    
         saisie_date_mise_en_service = st.date_input(
             "Date de mise en service :",
             value=date_acquisition,
@@ -547,76 +547,163 @@ if __name__ == "__main__":
         )
 
   # --- VOS VALIDATIONS CONSERVÉES À L'IDENTIQUE ---
-      vo = test_valeur(saisie_vo)
-      if vo is None:
-        st.error("La valeur d'origine doit être supérieure à zéro.")
-        st.stop()
-
-      date_mise_en_service = test_date(saisie_date_mise_en_service)
-      if date_mise_en_service < date_acquisition:
-        st.error("La mise en service ne peut pas précéder la date d'acquisition.")
-        st.stop()
-
-      date_cloture = test_date(saisie_date_cloture)
-      mode_amortissement = test_saisie_mode(saisie_mode_amortissement)
-      duree = test_duree(saisie_duree)
-
-      if mode_amortissement in ("2", "3", "5") and duree < 3:
-        st.error(
-            "La durée doit être d'au moins 3 ans pour les modes dégressif "
-            "et dérogatoire."
-        )
+    vo = test_valeur(saisie_vo)
+    if vo is None:
+    st.error("La valeur d'origine doit être supérieure à zéro.")
     st.stop()
-
-
-st.success(f"Durée valide : {duree}")
-
-        
+    
+    date_mise_en_service = test_date(saisie_date_mise_en_service)
+    if date_mise_en_service < date_acquisition:
+    st.error("La mise en service ne peut pas précéder la date d'acquisition.")
+    st.stop()
+    
+    date_cloture = test_date(saisie_date_cloture)
+    mode_amortissement = test_saisie_mode(saisie_mode_amortissement)
+    duree = test_duree(saisie_duree)
+    
+    if mode_amortissement in ("2", "3", "5") and duree < 3:
+    st.error(
+        "La durée doit être d'au moins 3 ans pour les modes dégressif "
+        "et dérogatoire."
+    )
+    st.stop()
+    
+    
+    st.success(f"Durée valide : {duree}")
+    
+    
     # CHOIX MODE AMORTISSEMENT 
-match mode_amortissement:
-        # AMORTISSEMENT DEGRESSIF
-        case "2":
-            print(f"Tableau amortissement Dégressif ")
-            tableau_degressif = degressif(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
+    match mode_amortissement:
+    # AMORTISSEMENT DEGRESSIF
+    case "2":
+        print(f"Tableau amortissement Dégressif ")
+        tableau_degressif = degressif(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+       
+        for annee, details in tableau_degressif.items():
+            print(
+                f"Année : {annee} -> Amortissement : "
+                f"{details['amortissement']:.2f} € -> Reste à amortir : "
+                f"{details['reste_a_amortir']:.2f} €"
+        )
+        table = Table(
+            title=(
+                "[bold cyan]Tableau d'amortissement dégressif\n"
+                f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
+                f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
+        ),
+        box=box.ROUNDED,
+        border_style="cyan",
+        )
+        table.add_column("Année", style="bold yellow")
+        table.add_column("Base", style="green", justify="right")
+        table.add_column("Annuité", style="green", justify="right")
+        table.add_column("VNC", style="green", justify="right") 
+        for annee, details in tableau_degressif.items():
+            table.add_row(
+                str(annee),
+                f"{details['base']:.2f} €",
+                f"{details['amortissement']:.2f} €",
+                f"{details['reste_a_amortir']:.2f} €",
+        )
+        nom_tableau = "Tableau d'amortissement dégressif"
+        exporter_tableau(table, nom_tableau)
+    
+    # AMORTISSEMENT LINEAIRE    
+    case "1":
+        print(f"Tableau amortissement Linéaire ")
+        tableau_lineaire = lineaire(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+        for annee, details in tableau_lineaire.items():
+            print(
+                f"Année : {annee} -> Amortissement : "
+                f"{details['amortissement']:.2f} € -> Reste à amortir : "
+                f"{details['reste_a_amortir']:.2f} €"
             )
-           
-            for annee, details in tableau_degressif.items():
-                print(
-                    f"Année : {annee} -> Amortissement : "
-                    f"{details['amortissement']:.2f} € -> Reste à amortir : "
-                    f"{details['reste_a_amortir']:.2f} €"
-            )
-            table = Table(
-                title=(
-                    "[bold cyan]Tableau d'amortissement dégressif\n"
-                    f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
-                    f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
+        table = Table(
+            title=(
+                "[bold cyan]Tableau d'amortissement linéaire\n"
+                f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
+                f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
             ),
             box=box.ROUNDED,
             border_style="cyan",
+        )
+        table.add_column("Année", style="bold yellow")
+        table.add_column("Base", style="green", justify="right")
+        table.add_column("Annuité", style="green", justify="right")
+        table.add_column("VNC", style="green", justify="right") 
+        for annee, details in tableau_lineaire.items():
+            table.add_row(
+                str(annee),
+                f"{details['base']:.2f} €",
+                f"{details['amortissement']:.2f} €",
+                f"{details['reste_a_amortir']:.2f} €",
             )
-            table.add_column("Année", style="bold yellow")
-            table.add_column("Base", style="green", justify="right")
-            table.add_column("Annuité", style="green", justify="right")
-            table.add_column("VNC", style="green", justify="right") 
-            for annee, details in tableau_degressif.items():
-                table.add_row(
-                    str(annee),
-                    f"{details['base']:.2f} €",
-                    f"{details['amortissement']:.2f} €",
-                    f"{details['reste_a_amortir']:.2f} €",
+        nom_tableau = "Tableau d'amortissement linéaire"
+        exporter_tableau(table, nom_tableau)
+    
+    
+    # AMORTISSEMENT DEROGATOIRE (LINEAIRE + DEGRESSIF)
+    case "3":
+        print("Tableau amortissement linéaire - dérogatoire")
+        tableau_lineaire = lineaire(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+        tableau_degressif = degressif(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+    
+        table = Table(
+            title=(
+                "[bold cyan]Tableau d'amortissement Linéaire - Dérogatoire\n"
+                f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
+                f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
+            ),
+            box=box.ROUNDED,
+            border_style="cyan",
+        )
+        table.add_column("Année", style="bold yellow")
+        table.add_column("Amortissement linéaire", style="green", justify="right")
+        table.add_column("Amortissement dégressif", style="green", justify="right")
+        table.add_column("Dotation dérogatoire", style="green", justify="right")
+        table.add_column("Reprise dérogatoire", style="green", justify="right")
+        table.add_column("Solde dérogatoire", style="green", justify="right")
+    
+        solde_derogatoire = 0.0
+        annees = sorted(set(tableau_lineaire) | set(tableau_degressif))
+        for annee in annees:
+            amortissement_lineaire = tableau_lineaire.get(annee, {}).get(
+                "amortissement", 0.0
             )
-            nom_tableau = "Tableau d'amortissement dégressif"
-            exporter_tableau(table, nom_tableau)
-
-        # AMORTISSEMENT LINEAIRE    
-        case "1":
-            print(f"Tableau amortissement Linéaire ")
-            tableau_lineaire = lineaire(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
+            amortissement_degressif = tableau_degressif.get(annee, {}).get(
+                "amortissement", 0.0
             )
-            for annee, details in tableau_lineaire.items():
+            difference = amortissement_degressif - amortissement_lineaire
+            dotation = max(difference, 0.0)
+            reprise = max(-difference, 0.0)
+            solde_derogatoire += difference
+    
+            table.add_row(
+                str(annee),
+                f"{amortissement_lineaire:.2f} €",
+                f"{amortissement_degressif:.2f} €",
+                f"{dotation:.2f} €",
+                f"{reprise:.2f} €",
+                f"{solde_derogatoire:.2f} €",
+            )
+        nom_tableau = "Tableau d'amortissement Linéaire - Dérogatoire"
+        exporter_tableau(table, nom_tableau)
+    
+    case "4":
+        print("Tableau amortissement Unités d'oeuvres")
+        tableau_uo = unites_oeuvres(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+        if tableau_uo is not None:
+            for annee, details in tableau_uo.items():
                 print(
                     f"Année : {annee} -> Amortissement : "
                     f"{details['amortissement']:.2f} € -> Reste à amortir : "
@@ -624,7 +711,7 @@ match mode_amortissement:
                 )
             table = Table(
                 title=(
-                    "[bold cyan]Tableau d'amortissement linéaire\n"
+                    "[bold cyan]Tableau d'amortissement unités d'oeuvres\n"
                     f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
                     f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
                 ),
@@ -635,149 +722,62 @@ match mode_amortissement:
             table.add_column("Base", style="green", justify="right")
             table.add_column("Annuité", style="green", justify="right")
             table.add_column("VNC", style="green", justify="right") 
-            for annee, details in tableau_lineaire.items():
+            for annee, details in tableau_uo.items():
                 table.add_row(
                     str(annee),
                     f"{details['base']:.2f} €",
                     f"{details['amortissement']:.2f} €",
                     f"{details['reste_a_amortir']:.2f} €",
                 )
-            nom_tableau = "Tableau d'amortissement linéaire"
+            nom_tableau = "Tableau d'amortissement unités d'oeuvres"
             exporter_tableau(table, nom_tableau)
-
-
-        # AMORTISSEMENT DEROGATOIRE (LINEAIRE + DEGRESSIF)
-        case "3":
-            print("Tableau amortissement linéaire - dérogatoire")
-            tableau_lineaire = lineaire(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
+    
+    case "5":
+        print("Tableau amortissement dérogatoire (UO-Dégressif)")
+        tableau_uo = unites_oeuvres(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+        tableau_degressif = degressif(
+            vo, date_acquisition, date_mise_en_service, duree, date_cloture
+        )
+    
+        table = Table(
+            title=(
+                "[bold cyan]Tableau d'amortissement UO - Dérogatoire\n"
+                f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
+                f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
+            ),
+            box=box.ROUNDED,
+            border_style="cyan",
+        )
+        table.add_column("Année", style="bold yellow")
+        table.add_column("Amortissement Unités d'oeuvres", style="green", justify="right")
+        table.add_column("Amortissement dégressif", style="green", justify="right")
+        table.add_column("Dotation dérogatoire", style="green", justify="right")
+        table.add_column("Reprise dérogatoire", style="green", justify="right")
+        table.add_column("Solde dérogatoire", style="green", justify="right")
+    
+        solde_derogatoire = 0.0
+        annees = sorted(set(tableau_uo) | set(tableau_degressif))
+        for annee in annees:
+            amortissement_uo = tableau_uo.get(annee, {}).get(
+                "amortissement", 0.0
             )
-            tableau_degressif = degressif(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
+            amortissement_degressif = tableau_degressif.get(annee, {}).get(
+                "amortissement", 0.0
             )
-
-            table = Table(
-                title=(
-                    "[bold cyan]Tableau d'amortissement Linéaire - Dérogatoire\n"
-                    f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
-                    f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
-                ),
-                box=box.ROUNDED,
-                border_style="cyan",
+            difference = amortissement_degressif - amortissement_uo
+            dotation = max(difference, 0.0)
+            reprise = max(-difference, 0.0)
+            solde_derogatoire += difference
+    
+            table.add_row(
+                str(annee),
+                f"{amortissement_uo:.2f} €",
+                f"{amortissement_degressif:.2f} €",
+                f"{dotation:.2f} €",
+                f"{reprise:.2f} €",
+                f"{solde_derogatoire:.2f} €",
             )
-            table.add_column("Année", style="bold yellow")
-            table.add_column("Amortissement linéaire", style="green", justify="right")
-            table.add_column("Amortissement dégressif", style="green", justify="right")
-            table.add_column("Dotation dérogatoire", style="green", justify="right")
-            table.add_column("Reprise dérogatoire", style="green", justify="right")
-            table.add_column("Solde dérogatoire", style="green", justify="right")
-
-            solde_derogatoire = 0.0
-            annees = sorted(set(tableau_lineaire) | set(tableau_degressif))
-            for annee in annees:
-                amortissement_lineaire = tableau_lineaire.get(annee, {}).get(
-                    "amortissement", 0.0
-                )
-                amortissement_degressif = tableau_degressif.get(annee, {}).get(
-                    "amortissement", 0.0
-                )
-                difference = amortissement_degressif - amortissement_lineaire
-                dotation = max(difference, 0.0)
-                reprise = max(-difference, 0.0)
-                solde_derogatoire += difference
-
-                table.add_row(
-                    str(annee),
-                    f"{amortissement_lineaire:.2f} €",
-                    f"{amortissement_degressif:.2f} €",
-                    f"{dotation:.2f} €",
-                    f"{reprise:.2f} €",
-                    f"{solde_derogatoire:.2f} €",
-                )
-            nom_tableau = "Tableau d'amortissement Linéaire - Dérogatoire"
-            exporter_tableau(table, nom_tableau)
-
-        case "4":
-            print("Tableau amortissement Unités d'oeuvres")
-            tableau_uo = unites_oeuvres(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
-            )
-            if tableau_uo is not None:
-                for annee, details in tableau_uo.items():
-                    print(
-                        f"Année : {annee} -> Amortissement : "
-                        f"{details['amortissement']:.2f} € -> Reste à amortir : "
-                        f"{details['reste_a_amortir']:.2f} €"
-                    )
-                table = Table(
-                    title=(
-                        "[bold cyan]Tableau d'amortissement unités d'oeuvres\n"
-                        f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
-                        f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
-                    ),
-                    box=box.ROUNDED,
-                    border_style="cyan",
-                )
-                table.add_column("Année", style="bold yellow")
-                table.add_column("Base", style="green", justify="right")
-                table.add_column("Annuité", style="green", justify="right")
-                table.add_column("VNC", style="green", justify="right") 
-                for annee, details in tableau_uo.items():
-                    table.add_row(
-                        str(annee),
-                        f"{details['base']:.2f} €",
-                        f"{details['amortissement']:.2f} €",
-                        f"{details['reste_a_amortir']:.2f} €",
-                    )
-                nom_tableau = "Tableau d'amortissement unités d'oeuvres"
-                exporter_tableau(table, nom_tableau)
-
-        case "5":
-            print("Tableau amortissement dérogatoire (UO-Dégressif)")
-            tableau_uo = unites_oeuvres(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
-            )
-            tableau_degressif = degressif(
-                vo, date_acquisition, date_mise_en_service, duree, date_cloture
-            )
-
-            table = Table(
-                title=(
-                    "[bold cyan]Tableau d'amortissement UO - Dérogatoire\n"
-                    f"[red]Base à amortir : {vo} Date achat : {date_acquisition.strftime('%d/%m/%Y')}\n"
-                    f"Date Mise en service : {date_mise_en_service.strftime('%d/%m/%Y')} Durée : {duree}[/red]"
-                ),
-                box=box.ROUNDED,
-                border_style="cyan",
-            )
-            table.add_column("Année", style="bold yellow")
-            table.add_column("Amortissement Unités d'oeuvres", style="green", justify="right")
-            table.add_column("Amortissement dégressif", style="green", justify="right")
-            table.add_column("Dotation dérogatoire", style="green", justify="right")
-            table.add_column("Reprise dérogatoire", style="green", justify="right")
-            table.add_column("Solde dérogatoire", style="green", justify="right")
-
-            solde_derogatoire = 0.0
-            annees = sorted(set(tableau_uo) | set(tableau_degressif))
-            for annee in annees:
-                amortissement_uo = tableau_uo.get(annee, {}).get(
-                    "amortissement", 0.0
-                )
-                amortissement_degressif = tableau_degressif.get(annee, {}).get(
-                    "amortissement", 0.0
-                )
-                difference = amortissement_degressif - amortissement_uo
-                dotation = max(difference, 0.0)
-                reprise = max(-difference, 0.0)
-                solde_derogatoire += difference
-
-                table.add_row(
-                    str(annee),
-                    f"{amortissement_uo:.2f} €",
-                    f"{amortissement_degressif:.2f} €",
-                    f"{dotation:.2f} €",
-                    f"{reprise:.2f} €",
-                    f"{solde_derogatoire:.2f} €",
-                )
-            nom_tableau = "Tableau d'amortissement UO-Dérogatoire"
-            exporter_tableau(table, nom_tableau)
+        nom_tableau = "Tableau d'amortissement UO-Dérogatoire"
+        exporter_tableau(table, nom_tableau)
